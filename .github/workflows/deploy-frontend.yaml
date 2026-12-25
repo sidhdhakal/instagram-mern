@@ -1,0 +1,20 @@
+name: deploy-frontend
+on:
+  push:
+    branches: [main]
+    paths: ['frontend/**', '.github/workflows/deploy-frontend.yaml']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      IMAGE: ghcr.io/sidhdhakal/instagram-frontend
+    steps:
+      - uses: actions/checkout@v6
+      - run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+      - run: docker build --provenance=false --label org.opencontainers.image.source=https://github.com/${{ github.repository }} -t $IMAGE:latest -t $IMAGE:$GITHUB_SHA frontend
+      - run: docker push --all-tags $IMAGE
