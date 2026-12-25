@@ -1,0 +1,14 @@
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: instagram-frontend
+  description: Instagram MERN frontend
+  tags:
+    - react
+    - docker-compose
+  annotations:
+    github.com/project-slug: sidhdhakal/instagram-mern
+spec:
+  type: website
+  lifecycle: experimental
+  owner: guests
