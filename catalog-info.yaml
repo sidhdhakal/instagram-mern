@@ -1,0 +1,83 @@
+apiVersion: backstage.io/v1alpha1
+kind: System
+metadata:
+  name: instagram-mern
+  description: Full Stack Instagram Social Media App (MERN + Docker Compose)
+spec:
+  owner: guests
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: instagram-frontend
+  description: Instagram MERN React + Tailwind frontend (Port 3020)
+  tags:
+    - react
+    - docker-compose
+  annotations:
+    github.com/project-slug: sidhdhakal/instagram-mern
+spec:
+  type: website
+  lifecycle: experimental
+  owner: guests
+  system: instagram-mern
+  consumesApis:
+    - instagram-api
+  dependsOn:
+    - component:default/instagram-backend
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: instagram-backend
+  description: Instagram Express + Socket.io Backend API (Port 4000)
+  tags:
+    - nodejs
+    - express
+  annotations:
+    github.com/project-slug: sidhdhakal/instagram-mern
+spec:
+  type: service
+  lifecycle: experimental
+  owner: guests
+  system: instagram-mern
+  providesApis:
+    - instagram-api
+  dependsOn:
+    - resource:default/instagram-mongodb
+---
+apiVersion: backstage.io/v1alpha1
+kind: API
+metadata:
+  name: instagram-api
+  description: REST API for Instagram MERN app
+spec:
+  type: openapi
+  lifecycle: experimental
+  owner: guests
+  system: instagram-mern
+  definition: |
+    openapi: "3.0.0"
+    info:
+      version: 1.0.0
+      title: Instagram MERN API
+    paths:
+      /api/v1/posts/all:
+        get:
+          summary: Get posts
+          responses:
+            "200":
+              description: Success
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: instagram-mongodb
+  description: MongoDB database container for Instagram MERN
+  tags:
+    - mongodb
+    - docker
+spec:
+  type: database
+  owner: guests
+  system: instagram-mern

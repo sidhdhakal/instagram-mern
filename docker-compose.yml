@@ -1,0 +1,55 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: instagram-mongodb
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      network: host
+    container_name: instagram-backend
+    ports:
+      - "4000:4000"
+    environment:
+      - PORT=4000
+      - NODE_ENV=development
+      - MONGO_URI=mongodb://mongodb:27017/instagram
+      - JWT_SECRET=local_dev_jwt_secret_123
+      - JWT_EXPIRE=7d
+      - COOKIE_EXPIRE=7
+      - SENDGRID_API_KEY=SG.dummy_local_key
+      - SENDGRID_MAIL=test@example.com
+      - SENDGRID_RESET_TEMPLATEID=d-dummy
+      - AWS_IAM_USER_KEY=dummy_key
+      - AWS_IAM_USER_SECRET=dummy_secret
+      - AWS_BUCKET_NAME=dummy-bucket
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      network: host
+    container_name: instagram-frontend
+    ports:
+      - "3020:80"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
